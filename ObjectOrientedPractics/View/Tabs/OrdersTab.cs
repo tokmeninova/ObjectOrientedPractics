@@ -1,41 +1,47 @@
-﻿
-using ObjectOrientedPractics.Model;
+﻿using ObjectOrientedPractics.Model;
+using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+
 namespace ObjectOrientedPractics.View.Tabs
 {
+    /// <summary>
+    /// Управляет заказами покупателей.
+    /// </summary>
     public partial class OrdersTab : UserControl
     {
         /// <summary>
-        /// Список покупателей магазина.
+        /// Список покупателей.
         /// </summary>
         private List<Customer> _customers = new List<Customer>();
+
         /// <summary>
-        /// Общий список заказов всех покупателей.
+        /// Список заказов.
         /// </summary>
         private List<Order> _orders = new List<Order>();
 
         /// <summary>
-        /// Предотвращает обработку событий
-        /// во время программного обновления интерфейса.
+        /// Флаг обновления интерфейса.
         /// </summary>
-
         private bool _isUpdatingDetails;
 
         /// <summary>
-        /// Поле поиска заказов, создаваемое без изменения Designer.
-        /// </summary>
-        private TextBox _findTextBox = null!;
-
-        /// <summary>
-        /// Индекс столбца текущей сортировки.
+        /// Индекс столбца сортировки.
         /// </summary>
         private int _sortColumnIndex = -1;
 
         /// <summary>
-        /// Порядок сортировки: по возрастанию или убыванию.
+        /// Направление сортировки.
         /// </summary>
         private bool _sortAscending = true;
 
+        /// <summary>
+        /// Возвращает или задаёт список покупателей.
+        /// </summary>
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public List<Customer> Customers
         {
             get
@@ -46,67 +52,92 @@ namespace ObjectOrientedPractics.View.Tabs
             {
                 _customers = value ??
                     throw new ArgumentNullException(nameof(value));
-
                 UpdateOrders();
             }
         }
 
+        /// <summary>
+        /// Создаёт вкладку заказов.
+        /// </summary>
+        public OrdersTab()
+        {
+            InitializeComponent();
 
+            // Подключаем обработчики.
+            ordersDataGridView.ColumnHeaderMouseClick +=
+                OrdersDataGridView_ColumnHeaderMouseClick;
+            ordersDataGridView.SelectionChanged +=
+                OrdersDataGridView_SelectionChanged;
+            findTextBox.TextChanged += FindTextBox_TextChanged;
+            orderControl1.StatusChanged += OrderControl_StatusChanged;
+            showOnlyPriorityOrdersCheckBox.CheckedChanged +=
+                ShowOnlyPriorityOrdersCheckBox_CheckedChanged;
+        }
 
         /// <summary>
-        /// Собирает все заказы покупателей
-        /// и отображает их в таблице.
+        /// Обновляет список заказов.
         /// </summary>
         private void UpdateOrders()
-
         {
             Order.RenumberOrders(_customers);
             _isUpdatingDetails = true;
 
             try
             {
-                // Очищаем старые данные.
+                // Очищаем предыдущие данные.
                 _orders.Clear();
                 ordersDataGridView.Rows.Clear();
 
-                // Получаем строку поиска один раз.
-                string query = _findTextBox.Text.Trim();
+                // Получаем параметры фильтрации.
+                string query = findTextBox.Text.Trim();
+                bool onlyPriority = showOnlyPriorityOrdersCheckBox.Checked;
 
                 foreach (Customer customer in _customers)
                 {
                     foreach (Order order in customer.Orders)
                     {
-                        string address =
-                            order.DeliveryAddress?.ToString() ?? "";
+                        // Проверяем тип заказа.
+                        bool isPriority = order is PriorityOrder;
+                        if (onlyPriority && !isPriority)
+                        {
+                            continue;
+                        }
 
-                        // Ищем по покупателю, адресу или статусу.
-                        bool matches =
-                            string.IsNullOrEmpty(query) ||
-                            (customer.Fullname?.Contains(
-                                query, StringComparison.OrdinalIgnoreCase)
-                                == true) ||
-                            address.Contains(
-                                query, StringComparison.OrdinalIgnoreCase) ||
-                            order.Status.ToString().Contains(
-                                query, StringComparison.OrdinalIgnoreCase);
+                        string address = order.DeliveryAddress?.ToString() ?? "";
+
+                        // Проверяем соответствие поиску.
+                        bool matches = string.IsNullOrEmpty(query) ||
+                            (customer.Fullname?.Contains(query,
+                                StringComparison.OrdinalIgnoreCase) == true) ||
+                            address.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                            order.Status.ToString().Contains(query,
+                                StringComparison.OrdinalIgnoreCase);
 
                         if (!matches)
                         {
                             continue;
                         }
 
+                        // Обозначаем приоритетный заказ.
+                        string priorityMark = string.Empty;
+                        if (isPriority)
+                        {
+                            priorityMark = "★";
+                        }
+
                         _orders.Add(order);
 
+                        // Добавляем строку таблицы.
                         int index = ordersDataGridView.Rows.Add(
+                            priorityMark,
                             order.Id,
-                            order.LastStatusChangeTime.ToString(
-                                "dd.MM.yyyy HH:mm"),
+                            order.Created.ToString("dd.MM.yyyy HH:mm"),
                             customer.Fullname,
                             address,
                             order.Amount.ToString("N2"),
                             order.Status.ToString());
 
-                        // Связываем строку с настоящим заказом.
+                        // Связываем строку с заказом.
                         ordersDataGridView.Rows[index].Tag = order;
                     }
                 }
@@ -118,7 +149,7 @@ namespace ObjectOrientedPractics.View.Tabs
                 _isUpdatingDetails = false;
             }
 
-            // Сохраняем сортировку после обновления поиска.
+            // Восстанавливаем сортировку.
             if (_sortColumnIndex >= 0)
             {
                 SortOrders();
@@ -130,131 +161,39 @@ namespace ObjectOrientedPractics.View.Tabs
         }
 
         /// <summary>
-        /// Обновляет данные вкладки заказов.
+        /// Обновляет данные вкладки.
         /// </summary>
         public void RefreshData()
         {
-            // Обновляем список всех заказов
-            // и строки таблицы.
             UpdateOrders();
         }
 
-        public OrdersTab()
-        {
-            InitializeComponent();
-
-            // Создаём нижнюю строку поиска без изменения Designer.
-            InitializeFindControls();
-
-            // Показываем стоимость, чтобы сортировать по заголовку.
-            amountColumn.Visible = true;
-            amountColumn.MinimumWidth = 65;
-            amountColumn.FillWeight = 25F;
-
-            // Управляем сортировкой самостоятельно.
-            idColumn.SortMode =
-                DataGridViewColumnSortMode.Programmatic;
-            amountColumn.SortMode =
-                DataGridViewColumnSortMode.Programmatic;
-
-            ordersDataGridView.ColumnHeaderMouseClick -=
-                OrdersDataGridView_ColumnHeaderMouseClick;
-            ordersDataGridView.ColumnHeaderMouseClick +=
-                OrdersDataGridView_ColumnHeaderMouseClick;
-
-            _findTextBox.TextChanged -= FindTextBox_TextChanged;
-            _findTextBox.TextChanged += FindTextBox_TextChanged;
-
-            // Запрещаем редактировать данные заказа.
-            idTextBox.ReadOnly = true;
-            createdTextBox.ReadOnly = true;
-            orderItemsDataGridView.ReadOnly = true;
-
-            // Заполняем список возможных статусов.
-            statusComboBox.Items.Clear();
-
-            foreach (OrderStatus status in Enum.GetValues<OrderStatus>())
-            {
-                statusComboBox.Items.Add(status);
-            }
-
-            // Пока заказ не выбран, статус менять нельзя.
-            statusComboBox.Enabled = false;
-
-            // Подключаем обработчики событий.
-            ordersDataGridView.SelectionChanged +=
-                OrdersDataGridView_SelectionChanged;
-
-            statusComboBox.SelectedIndexChanged +=
-                StatusComboBox_SelectedIndexChanged;
-
-            // Поля адреса доступны только для чтения.
-            SetAddressReadOnly(deliveryAddressControl);
-
-            // Пока заказ не выбран, адрес скрыт.
-            deliveryAddressControl.Visible = false;
-
-        }
-
         /// <summary>
-        /// Добавляет поле поиска под таблицей заказов.
-        /// </summary>
-        private void InitializeFindControls()
-        {
-            // Добавляем строку в уже существующую левую таблицу.
-            leftTableLayoutPanel.RowCount = 3;
-
-            if (leftTableLayoutPanel.RowStyles.Count < 3)
-            {
-                leftTableLayoutPanel.RowStyles.Add(
-                    new RowStyle(SizeType.Absolute, 44F));
-            }
-
-            TableLayoutPanel searchPanel = new TableLayoutPanel();
-            searchPanel.ColumnCount = 2;
-            searchPanel.ColumnStyles.Add(
-                new ColumnStyle(SizeType.Absolute, 55F));
-            searchPanel.ColumnStyles.Add(
-                new ColumnStyle(SizeType.Percent, 100F));
-            searchPanel.RowCount = 1;
-            searchPanel.RowStyles.Add(
-                new RowStyle(SizeType.Percent, 100F));
-            searchPanel.Dock = DockStyle.Fill;
-            searchPanel.Margin = new Padding(0, 5, 3, 0);
-            searchPanel.Name = "searchPanel";
-
-            Label findLabel = new Label();
-            findLabel.AutoSize = true;
-            findLabel.Dock = DockStyle.Fill;
-            findLabel.Text = "Find:";
-            findLabel.TextAlign =
-                System.Drawing.ContentAlignment.MiddleLeft;
-
-            _findTextBox = new TextBox();
-            _findTextBox.Dock = DockStyle.Fill;
-            _findTextBox.Name = "findTextBox";
-            _findTextBox.Margin = new Padding(0, 3, 0, 3);
-
-            searchPanel.Controls.Add(findLabel, 0, 0);
-            searchPanel.Controls.Add(_findTextBox, 1, 0);
-            leftTableLayoutPanel.Controls.Add(searchPanel, 0, 2);
-        }
-
-        /// <summary>
-        /// Обновляет таблицу при изменении текста поиска.
+        /// Выполняет поиск заказов.
         /// </summary>
         /// <param name="sender">Источник события.</param>
         /// <param name="e">Данные события.</param>
-        private void FindTextBox_TextChanged(
+        private void FindTextBox_TextChanged(object? sender, EventArgs e)
+        {
+            UpdateOrders();
+        }
+
+        /// <summary>
+        /// Фильтрует приоритетные заказы.
+        /// </summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Данные события.</param>
+        private void ShowOnlyPriorityOrdersCheckBox_CheckedChanged(
             object? sender, EventArgs e)
         {
             UpdateOrders();
         }
 
-
         /// <summary>
-        /// Сортирует заказы при нажатии на заголовок столбца.
+        /// Обрабатывает нажатие заголовка.
         /// </summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Данные события.</param>
         private void OrdersDataGridView_ColumnHeaderMouseClick(
             object? sender, DataGridViewCellMouseEventArgs e)
         {
@@ -265,7 +204,7 @@ namespace ObjectOrientedPractics.View.Tabs
                 return;
             }
 
-            // Повторное нажатие меняет направление сортировки.
+            // Меняем направление сортировки.
             if (_sortColumnIndex == e.ColumnIndex)
             {
                 _sortAscending = !_sortAscending;
@@ -280,57 +219,48 @@ namespace ObjectOrientedPractics.View.Tabs
         }
 
         /// <summary>
-        /// Сортирует строки по настоящим значениям заказа.
+        /// Сортирует заказы.
         /// </summary>
         private void SortOrders()
         {
-            if (_sortColumnIndex < 0 ||
-                ordersDataGridView.Rows.Count == 0)
+            if (_sortColumnIndex < 0 || ordersDataGridView.Rows.Count == 0)
             {
                 ClearOrderDetails();
                 return;
             }
 
-            // Запоминаем выбранный заказ перед сортировкой.
+            // Запоминаем выбранный заказ.
             Order? selectedOrder = null;
-
             if (ordersDataGridView.SelectedRows.Count > 0)
             {
-                selectedOrder =
-                    ordersDataGridView.SelectedRows[0].Tag as Order;
+                selectedOrder = ordersDataGridView.SelectedRows[0].Tag as Order;
             }
 
             _isUpdatingDetails = true;
-
             try
             {
-                bool byAmount =
-                    _sortColumnIndex == amountColumn.Index;
+                // Сортируем по выбранному критерию.
+                bool byAmount = _sortColumnIndex == amountColumn.Index;
+                ordersDataGridView.Sort(new OrderRowComparer(byAmount, _sortAscending));
 
-                ordersDataGridView.Sort(
-                    new OrderRowComparer(byAmount, _sortAscending));
+                // Обновляем стрелки сортировки.
+                idColumn.HeaderCell.SortGlyphDirection = SortOrder.None;
+                amountColumn.HeaderCell.SortGlyphDirection = SortOrder.None;
+                DataGridViewColumn column = ordersDataGridView.Columns[_sortColumnIndex];
+                if (_sortAscending)
+                {
+                    column.HeaderCell.SortGlyphDirection = SortOrder.Ascending;
+                }
+                else
+                {
+                    column.HeaderCell.SortGlyphDirection = SortOrder.Descending;
+                }
 
-                // Показываем стрелку у нужного заголовка.
-                idColumn.HeaderCell.SortGlyphDirection =
-                    SortOrder.None;
-                amountColumn.HeaderCell.SortGlyphDirection =
-                    SortOrder.None;
-
-                DataGridViewColumn column =
-                    ordersDataGridView.Columns[_sortColumnIndex];
-
-                column.HeaderCell.SortGlyphDirection =
-                    _sortAscending
-                        ? SortOrder.Ascending
-                        : SortOrder.Descending;
-
-                // Восстанавливаем выбор того же объекта заказа.
+                // Восстанавливаем выбор заказа.
                 ordersDataGridView.ClearSelection();
-
                 if (selectedOrder != null)
                 {
-                    foreach (DataGridViewRow row
-                             in ordersDataGridView.Rows)
+                    foreach (DataGridViewRow row in ordersDataGridView.Rows)
                     {
                         if (ReferenceEquals(row.Tag, selectedOrder))
                         {
@@ -357,24 +287,25 @@ namespace ObjectOrientedPractics.View.Tabs
         }
 
         /// <summary>
-        /// Сравнивает строки таблицы по ID или стоимости заказа.
+        /// Сравнивает заказы при сортировке.
         /// </summary>
-        private sealed class OrderRowComparer :
-            System.Collections.IComparer
+        private sealed class OrderRowComparer : IComparer
         {
             /// <summary>
-            /// Нужно ли сравнивать стоимость вместо ID.
+            /// Признак сортировки по стоимости.
             /// </summary>
             private readonly bool _byAmount;
 
             /// <summary>
-            /// Порядок сортировки.
+            /// Направление сортировки.
             /// </summary>
             private readonly bool _ascending;
 
             /// <summary>
-            /// Создаёт сравниватель строк.
+            /// Создаёт сравниватель заказов.
             /// </summary>
+            /// <param name="byAmount">Критерий сортировки.</param>
+            /// <param name="ascending">Направление сортировки.</param>
             public OrderRowComparer(bool byAmount, bool ascending)
             {
                 _byAmount = byAmount;
@@ -382,8 +313,11 @@ namespace ObjectOrientedPractics.View.Tabs
             }
 
             /// <summary>
-            /// Сравнивает два заказа по выбранному критерию.
+            /// Сравнивает два заказа.
             /// </summary>
+            /// <param name="x">Первая строка.</param>
+            /// <param name="y">Вторая строка.</param>
+            /// <returns>Результат сравнения.</returns>
             public int Compare(object? x, object? y)
             {
                 if (x is not DataGridViewRow leftRow ||
@@ -395,16 +329,13 @@ namespace ObjectOrientedPractics.View.Tabs
                 }
 
                 int result;
-
                 if (_byAmount)
                 {
-                    result =
-                        leftOrder.Amount.CompareTo(rightOrder.Amount);
+                    result = leftOrder.Amount.CompareTo(rightOrder.Amount);
                 }
                 else
                 {
-                    result =
-                        leftOrder.Id.CompareTo(rightOrder.Id);
+                    result = leftOrder.Id.CompareTo(rightOrder.Id);
                 }
 
                 if (!_ascending)
@@ -417,48 +348,20 @@ namespace ObjectOrientedPractics.View.Tabs
         }
 
         /// <summary>
-        /// Запрещает редактирование полей адреса.
+        /// Обрабатывает выбор заказа.
         /// </summary>
-        /// <param name="parent">Родительский элемент.</param>
-        private void SetAddressReadOnly(Control parent)
-        {
-            foreach (Control control in parent.Controls)
-            {
-                if (control is TextBox textBox)
-                {
-                    textBox.ReadOnly = true;
-                    textBox.TabStop = false;
-                }
-
-                // Проверяем вложенные элементы.
-                if (control.HasChildren)
-                {
-                    SetAddressReadOnly(control);
-                }
-            }
-        }
-
-        /// <summary>
-        /// Обрабатывает выбор заказа в таблице.
-        /// </summary>
-        private void OrdersDataGridView_SelectionChanged(
-            object? sender, EventArgs e)
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Данные события.</param>
+        private void OrdersDataGridView_SelectionChanged(object? sender, EventArgs e)
         {
             if (_isUpdatingDetails)
             {
                 return;
             }
 
-            if (ordersDataGridView.SelectedRows.Count == 0)
-            {
-                ClearOrderDetails();
-                return;
-            }
-
-            // Берём объект из Tag, а не по индексу строки.
-            DataGridViewRow row = ordersDataGridView.SelectedRows[0];
-
-            if (row.Tag is Order order)
+            // Получаем заказ из выбранной строки.
+            if (ordersDataGridView.SelectedRows.Count > 0 &&
+                ordersDataGridView.SelectedRows[0].Tag is Order order)
             {
                 ShowOrderDetails(order);
             }
@@ -469,153 +372,74 @@ namespace ObjectOrientedPractics.View.Tabs
         }
 
         /// <summary>
-        /// Отображает данные выбранного заказа.
+        /// Показывает выбранный заказ.
         /// </summary>
         /// <param name="order">Выбранный заказ.</param>
         private void ShowOrderDetails(Order order)
         {
-            _isUpdatingDetails = true;
-
-            try
-            {
-                // Отображаем номер заказа.
-                idTextBox.Text = order.Id.ToString();
-
-                // Отображаем дату создания.
-                createdTextBox.Text =
-                    order.LastStatusChangeTime.ToString("dd.MM.yyyy HH:mm");
-
-                // Отображаем текущий статус.
-                statusComboBox.SelectedItem = order.Status;
-                statusComboBox.Enabled = true;
-
-                // Отображаем адрес доставки.
-                deliveryAddressControl.Address =
-                    order.DeliveryAddress;
-
-                deliveryAddressControl.Visible = true;
-
-                // Очищаем предыдущие товары.
-                orderItemsDataGridView.Rows.Clear();
-
-                // Подсчитываем количество каждого товара.
-                Dictionary<Item, int> quantities =
-                    new Dictionary<Item, int>();
-
-                foreach (Item item in order.Items)
-                {
-                    if (quantities.ContainsKey(item))
-                    {
-                        quantities[item]++;
-                    }
-                    else
-                    {
-                        quantities.Add(item, 1);
-                    }
-                }
-
-                // Заполняем таблицу товаров.
-                foreach (var entry in quantities)
-                {
-                    Item item = entry.Key;
-                    int quantity = entry.Value;
-
-                    orderItemsDataGridView.Rows.Add(
-                        item.Name,
-                        quantity,
-                        item.Cost.ToString("N2"),
-                        (item.Cost * quantity).ToString("N2")
-                    );
-                }
-
-                // Отображаем итоговую стоимость.
-                amountValueLabel.Text =
-                    order.Amount.ToString("N2");
-
-                orderItemsDataGridView.ClearSelection();
-            }
-            finally
-            {
-                _isUpdatingDetails = false;
-            }
+            orderControl1.SelectedOrder = order;
         }
 
         /// <summary>
-        /// Изменяет статус выбранного заказа.
+        /// Очищает сведения о заказе.
         /// </summary>
-        private void StatusComboBox_SelectedIndexChanged(
-            object? sender, EventArgs e)
+        private void ClearOrderDetails()
         {
-            if (_isUpdatingDetails ||
-                ordersDataGridView.SelectedRows.Count == 0)
+            orderControl1.SelectedOrder = null;
+        }
+
+        /// <summary>
+        /// Обновляет статус заказа.
+        /// </summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Данные события.</param>
+        private void OrderControl_StatusChanged(object? sender, EventArgs e)
+        {
+            if (_isUpdatingDetails)
             {
                 return;
             }
 
-            DataGridViewRow row = ordersDataGridView.SelectedRows[0];
-
-            if (row.Tag is not Order order ||
-                statusComboBox.SelectedItem is not OrderStatus status)
+            Order? order = orderControl1.SelectedOrder;
+            if (order == null)
             {
                 return;
             }
 
-            order.Status = status;
+            // Обновляем статус соответствующей строки.
+            foreach (DataGridViewRow row in ordersDataGridView.Rows)
+            {
+                if (ReferenceEquals(row.Tag, order))
+                {
+                    row.Cells[statusColumn.Index].Value = order.Status.ToString();
+                    break;
+                }
+            }
 
-            // Обновляем отображаемые статус и время.
-            row.Cells[statusColumn.Index].Value = status.ToString();
-            row.Cells[createdColumn.Index].Value =
-                order.LastStatusChangeTime.ToString("dd.MM.yyyy HH:mm");
-
-            createdTextBox.Text =
-                order.LastStatusChangeTime.ToString("dd.MM.yyyy HH:mm");
-
-            // После смены статуса заказ может перестать
-            // соответствовать текущему поиску.
-            if (!string.IsNullOrWhiteSpace(_findTextBox.Text))
+            // Обновляем результаты поиска.
+            if (!string.IsNullOrWhiteSpace(findTextBox.Text))
             {
                 UpdateOrders();
             }
         }
 
         /// <summary>
-        /// Очищает информацию о выбранном заказе.
+        /// Обрабатывает загрузку вкладки.
         /// </summary>
-        private void ClearOrderDetails()
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Данные события.</param>
+        private void OrdersTab_Load(object? sender, EventArgs e)
         {
-            _isUpdatingDetails = true;
-
-            try
-            {
-                idTextBox.Clear();
-                createdTextBox.Clear();
-
-                statusComboBox.SelectedIndex = -1;
-                statusComboBox.Enabled = false;
-
-                deliveryAddressControl.Visible = false;
-
-                orderItemsDataGridView.Rows.Clear();
-                amountValueLabel.Text = "0,00";
-            }
-            finally
-            {
-                _isUpdatingDetails = false;
-            }
-        }
-        private void OrdersTab_Load(object sender, EventArgs e)
-        {
-
         }
 
-        private void ordersDataGridView_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        /// <summary>
+        /// Обрабатывает нажатие ячейки.
+        /// </summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Данные события.</param>
+        private void ordersDataGridView_CellContentClick(
+            object? sender, DataGridViewCellEventArgs e)
         {
-
-        }
-
-        private void deliveryAddressControl_Load(object sender, EventArgs e)
-        {
-
         }
     }
 }

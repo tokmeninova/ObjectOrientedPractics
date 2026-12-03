@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows.Forms;
 using ObjectOrientedPractics.Model;
 
+
 namespace ObjectOrientedPractics.View.Tabs
 {
     /// <summary>
@@ -386,59 +387,89 @@ namespace ObjectOrientedPractics.View.Tabs
             UpdateCartList();
         }
 
+
         /// <summary>
-        /// Создаёт заказ из товаров корзины, сохраняет его у покупателя и очищает корзину.
-        /// Новый заказ содержит собственный список товаров; это позволяет
-        /// сохранить его состав после очистки корзины покупателя.
+        /// Создаёт заказ из корзины покупателя.
         /// </summary>
-        /// <param name="sender">Источник события нажатия кнопки.</param>
+        /// <param name="sender">Источник события.</param>
         /// <param name="e">Данные события.</param>
-        private void createOrderButton_Click(object? sender, EventArgs e)
+        private void createOrderButton_Click(
+            object? sender, EventArgs e)
         {
-            // Каждый заказ должен принадлежать определённому покупателю.
+            // Проверяем наличие покупателя.
             if (CurrentCustomer == null)
             {
                 MessageBox.Show("Выберите покупателя.");
                 return;
             }
 
-            // Не создаём заказ, в котором нет ни одного товара.
-            if (CurrentCustomer.Cart.Items == null || CurrentCustomer.Cart.Items.Count == 0)
+            // Проверяем наличие товаров.
+            if (CurrentCustomer.Cart.Items.Count == 0)
             {
                 MessageBox.Show("Корзина пуста.");
                 return;
             }
 
-            // Создаём отдельный объект заказа на основе текущего состояния корзины.
-            Order order = new Order
+            // Объявляем заказ базового типа.
+            Order order;
+
+            // Проверяем приоритет покупателя.
+            if (CurrentCustomer.IsPriority)
             {
-                // Берём адрес доставки из данных выбранного покупателя.
-                DeliveryAddress = CurrentCustomer.Address,
+                // Создаём приоритетный заказ.
+                order = new PriorityOrder();
+            }
+            else
+            {
+                // Создаём обычный заказ.
+                order = new Order();
+            }
 
-                // Новый заказ получает начальный статус New.
-                Status = OrderStatus.New,
+            // Получаем адрес покупателя.
+            Address address = CurrentCustomer.Address;
 
-                // Копируем структуру списка, чтобы очистка Cart не очистила Order.
-                // Это поверхностная копия: объекты Item остаются общими.
-                Items = new List<Item>(CurrentCustomer.Cart.Items)
-            };
+            // Проверяем наличие индекса.
+            if (address.Index == 0)
+            {
+                // Создаём пустой адрес.
+                order.DeliveryAddress = new Address();
+            }
+            else
+            {
+                // Копируем адрес доставки.
+                order.DeliveryAddress = new Address(
+                    address.Index,
+                    address.Country,
+                    address.City,
+                    address.Street,
+                    address.Building,
+                    address.Apartment);
+            }
 
-            // Сохраняем заказ в истории заказов именно этого покупателя.
+            // Устанавливаем начальный статус.
+            order.Status = OrderStatus.New;
+
+            // Копируем товары корзины.
+            order.Items = new List<Item>(
+                CurrentCustomer.Cart.Items);
+
+            // Добавляем заказ покупателю.
             CurrentCustomer.Orders.Add(order);
 
-            // После оформления заказа корзина покупателя должна стать пустой.
+            // Очищаем корзину.
             CurrentCustomer.Cart.Items.Clear();
 
-            // Обновляем правый список товаров и сумму в интерфейсе.
+            // Обновляем интерфейс.
             UpdateCartList();
 
-            // Показываем пользователю номер созданного заказа.
+            // Показываем сообщение.
             MessageBox.Show(
                 $"Заказ №{order.Id} успешно создан!",
                 "Создание заказа",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
         }
+
 
         /// <summary>
         /// Вызывается при загрузке вкладки. Обработчик сохранён для Designer.

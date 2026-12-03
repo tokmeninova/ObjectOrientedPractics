@@ -23,7 +23,10 @@ public class Customer
     /// </summary>
     private Address _address;
 
-
+    /// <summary>
+    /// Хранит признак приоритетного покупателя.
+    /// </summary>
+    private bool _isPriority = false;
 
     /// <summary>
     /// Корзина покупателя.
@@ -115,7 +118,22 @@ public class Customer
             return _orders;
         }
     }
-
+    /// <summary>
+    /// Возвращает и задаёт приоритет покупателя.
+    /// </summary>
+    public bool IsPriority
+    {
+        get
+        {
+            // Возвращаем приоритет.
+            return _isPriority;
+        }
+        set
+        {
+            // Сохраняем приоритет.
+            _isPriority = value;
+        }
+    }
     /// <summary>
     /// Создаёт покупателя с пустым адресом.
     /// </summary>

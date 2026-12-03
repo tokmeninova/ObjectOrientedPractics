@@ -11,6 +11,11 @@ namespace ObjectOrientedPractics.View
     public partial class OrderControl : UserControl
     {
         /// <summary>
+        /// Выбранный приоритетный заказ.
+        /// </summary>
+        private PriorityOrder? _selectedPriorityOrder;
+
+        /// <summary>
         /// Выбранный заказ.
         /// </summary>
         private Order? _selectedOrder;
@@ -21,7 +26,7 @@ namespace ObjectOrientedPractics.View
         private bool _isUpdatingDetails;
 
         /// <summary>
-        /// Возникает при изменении статуса заказа.
+        /// Событие изменения статуса заказа.
         /// </summary>
         public event EventHandler? StatusChanged;
 
@@ -32,11 +37,15 @@ namespace ObjectOrientedPractics.View
         {
             get
             {
+                // Возвращаем заказ.
                 return _selectedOrder;
             }
             set
             {
+                // Сохраняем заказ.
                 _selectedOrder = value;
+
+                // Обновляем сведения.
                 UpdateDetails();
             }
         }
@@ -46,53 +55,87 @@ namespace ObjectOrientedPractics.View
         /// </summary>
         public OrderControl()
         {
+            // Создаём элементы интерфейса.
             InitializeComponent();
 
-            // Запрещаем редактирование полей.
-            idTextBox.ReadOnly = true;
-            createdTextBox.ReadOnly = true;
-            orderItemsDataGridView.ReadOnly = true;
+            // Добавляем интервалы доставки.
+            foreach (string interval in
+                PriorityOrder.DeliveryTimeIntervals)
+            {
+                deliveryTimeComboBox.Items.Add(interval);
+            }
 
             // Добавляем статусы заказа.
-            statusComboBox.Items.Clear();
-
-            foreach (OrderStatus status in Enum.GetValues<OrderStatus>())
+            foreach (OrderStatus status in
+                Enum.GetValues<OrderStatus>())
             {
                 statusComboBox.Items.Add(status);
             }
 
-            statusComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
-            statusComboBox.Enabled = false;
+            // Подключаем изменение времени.
+            deliveryTimeComboBox.SelectedIndexChanged +=
+                DeliveryTimeComboBox_SelectedIndexChanged;
 
-
-            // Подключаем событие изменения статуса.
+            // Подключаем изменение статуса.
             statusComboBox.SelectedIndexChanged +=
                 StatusComboBox_SelectedIndexChanged;
-
-
-            // Показываем адрес только для чтения.
-            SetAddressReadOnly(deliveryAddressControl);
-            deliveryAddressControl.Visible = false;
         }
 
         /// <summary>
-        /// Запрещает редактирование адреса.
+        /// Обновляет параметры доставки.
         /// </summary>
-        /// <param name="parent">Родительский элемент.</param>
-        private void SetAddressReadOnly(Control parent)
+        /// <param name="order">Выбранный заказ.</param>
+        private void UpdatePriorityOptions(Order? order)
         {
-            foreach (Control control in parent.Controls)
+            // Проверяем тип заказа.
+            if (order is PriorityOrder priorityOrder)
             {
-                if (control is TextBox textBox)
-                {
-                    textBox.ReadOnly = true;
-                    textBox.TabStop = false;
-                }
+                // Сохраняем приоритетный заказ.
+                _selectedPriorityOrder = priorityOrder;
 
-                if (control.HasChildren)
-                {
-                    SetAddressReadOnly(control);
-                }
+                // Показываем время доставки.
+                deliveryTimeComboBox.SelectedItem =
+                    priorityOrder.DeliveryTime;
+            }
+            else
+            {
+                // Сбрасываем выбранный заказ.
+                _selectedPriorityOrder = null;
+
+                // Сбрасываем интервал.
+                deliveryTimeComboBox.SelectedIndex = -1;
+            }
+
+            // Обновляем видимость панели.
+            SetPriorityOptionsVisibility(
+                _selectedPriorityOrder != null);
+        }
+
+        /// <summary>
+        /// Изменяет время доставки.
+        /// </summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Данные события.</param>
+        private void DeliveryTimeComboBox_SelectedIndexChanged(
+            object? sender, EventArgs e)
+        {
+            // Пропускаем обновление интерфейса.
+            if (_isUpdatingDetails)
+            {
+                return;
+            }
+
+            // Проверяем наличие заказа.
+            if (_selectedPriorityOrder == null)
+            {
+                return;
+            }
+
+            // Проверяем выбранный интервал.
+            if (deliveryTimeComboBox.SelectedItem is string time)
+            {
+                // Сохраняем время доставки.
+                _selectedPriorityOrder.DeliveryTime = time;
             }
         }
 
@@ -101,72 +144,104 @@ namespace ObjectOrientedPractics.View
         /// </summary>
         private void UpdateDetails()
         {
+            // Блокируем обработчики.
             _isUpdatingDetails = true;
 
             try
             {
-                // Очищаем предыдущие сведения.
+                // Очищаем идентификатор.
                 idTextBox.Clear();
+
+                // Очищаем дату.
                 createdTextBox.Clear();
+
+                // Сбрасываем статус.
                 statusComboBox.SelectedIndex = -1;
-                statusComboBox.Enabled = false;
-                deliveryAddressControl.Visible = false;
+
+                // Очищаем таблицу товаров.
                 orderItemsDataGridView.Rows.Clear();
+
+                // Сбрасываем стоимость.
                 amountValueLabel.Text = "0,00";
 
+                // Обновляем доступность элементов.
+                SetOrderDetailsAvailability(
+                    _selectedOrder != null);
+
+                // Обновляем параметры доставки.
+                UpdatePriorityOptions(_selectedOrder);
+
+                // Проверяем наличие заказа.
                 if (_selectedOrder == null)
                 {
                     return;
                 }
 
+                // Получаем выбранный заказ.
                 Order order = _selectedOrder;
 
-                // Показываем ID, дату и статус.
+                // Показываем идентификатор.
                 idTextBox.Text = order.Id.ToString();
+
+                // Показываем дату создания.
                 createdTextBox.Text =
                     order.Created.ToString("dd.MM.yyyy HH:mm");
+
+                // Показываем статус.
                 statusComboBox.SelectedItem = order.Status;
-                statusComboBox.Enabled = true;
 
                 // Показываем адрес доставки.
-                deliveryAddressControl.Address = order.DeliveryAddress;
-                deliveryAddressControl.Visible = true;
+                deliveryAddressControl.Address =
+                    order.DeliveryAddress;
 
-                // Подсчитываем количество одинаковых товаров.
+                // Создаём словарь товаров.
                 Dictionary<Item, int> quantities =
                     new Dictionary<Item, int>();
 
+                // Перебираем товары заказа.
                 foreach (Item item in order.Items)
                 {
+                    // Проверяем наличие товара.
                     if (quantities.ContainsKey(item))
                     {
+                        // Увеличиваем количество.
                         quantities[item]++;
                     }
                     else
                     {
+                        // Добавляем товар.
                         quantities.Add(item, 1);
                     }
                 }
 
                 // Заполняем таблицу товаров.
-                foreach (var entry in quantities)
+                foreach (KeyValuePair<Item, int> entry
+                    in quantities)
                 {
+                    // Получаем товар.
                     Item item = entry.Key;
+
+                    // Получаем количество.
                     int quantity = entry.Value;
 
+                    // Добавляем строку.
                     orderItemsDataGridView.Rows.Add(
                         item.Name,
                         quantity,
                         item.Cost.ToString("N2"),
-                        (item.Cost * quantity).ToString("N2")
-                    );
+                        (item.Cost * quantity).ToString("N2"));
                 }
 
-                amountValueLabel.Text = order.Amount.ToString("N2");
+                // Показываем стоимость.
+                amountValueLabel.Text =
+                    order.Amount.ToString("N2");
+
+                // Снимаем выделение.
                 orderItemsDataGridView.ClearSelection();
             }
             finally
             {
+                // Возобновляем обработку событий.
                 _isUpdatingDetails = false;
             }
         }
@@ -175,18 +250,23 @@ namespace ObjectOrientedPractics.View
         /// Изменяет статус заказа.
         /// </summary>
         /// <param name="sender">Источник события.</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">Данные события.</param>
         private void StatusComboBox_SelectedIndexChanged(
             object? sender, EventArgs e)
         {
+            // Проверяем возможность изменения.
             if (_isUpdatingDetails || _selectedOrder == null)
             {
                 return;
             }
 
+            // Проверяем выбранный статус.
             if (statusComboBox.SelectedItem is OrderStatus status)
             {
+                // Сохраняем статус.
                 _selectedOrder.Status = status;
+
+                // Вызываем событие изменения.
                 StatusChanged?.Invoke(this, EventArgs.Empty);
             }
         }

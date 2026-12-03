@@ -215,6 +215,8 @@ namespace ObjectOrientedPractics.Model
             // Используем общий счётчик для последовательной выдачи ID.
             // После присваивания счётчик автоматически увеличивается.
             Id = _nextId++;
+            // Создаём пустой адрес доставки.
+            DeliveryAddress = new Address();
 
             // Первая запись истории — New.
             // Установка свойства Status добавляет первую запись в историю.
@@ -223,6 +225,41 @@ namespace ObjectOrientedPractics.Model
             // Дата создания определяется по первой записи.
             // Первое изменение статуса произошло в момент создания заказа.
             Created = LastStatusChangeTime;
+        }
+        /// <summary>
+        /// Создаёт заказ с заданными параметрами.
+        /// </summary>
+        /// <param name="status">Статус заказа.</param>
+        /// <param name="deliveryAddress">Адрес доставки.</param>
+        /// <param name="items">Список товаров.</param>
+        /// <exception cref="ArgumentNullException">
+        /// Адрес или список товаров равен null.
+        /// </exception>
+        public Order(
+            OrderStatus status,
+            Address deliveryAddress,
+            List<Item> items) : this()
+        {
+            // Проверяем наличие адреса.
+            if (deliveryAddress == null)
+            {
+                throw new ArgumentNullException(nameof(deliveryAddress));
+            }
+
+            // Проверяем наличие списка товаров.
+            if (items == null)
+            {
+                throw new ArgumentNullException(nameof(items));
+            }
+
+            // Устанавливаем статус заказа.
+            Status = status;
+
+            // Устанавливаем адрес доставки.
+            DeliveryAddress = deliveryAddress;
+
+            // Копируем список товаров.
+            Items = new List<Item>(items);
         }
 
         /// <summary>

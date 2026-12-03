@@ -149,6 +149,15 @@ namespace ObjectOrientedPractics.Model
                 _apartment = value;
             }
         }
+        /// <summary>
+        /// Возвращает адрес в виде строки.
+        /// </summary>
+        /// <returns>Полный адрес доставки.</returns>
+        public override string ToString()
+        {
+            return $"{Index}, {Country}, {City}, " +
+                   $"{Street}, {Building}, {Apartment}";
+        }
 
 
         /// <summary>

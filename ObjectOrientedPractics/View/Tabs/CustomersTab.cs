@@ -24,7 +24,10 @@ namespace ObjectOrientedPractics.View.Tabs
         /// Список товаров магазина.
         /// </summary>
         private List<Item> _items = new List<Item>();
-
+        /// <summary>
+        /// Флаг обновления данных покупателя.
+        /// </summary>
+        private bool _isUpdatingCustomer;
         /// <summary>
         /// Перенумеровывает покупателей с 1.
         /// </summary>
@@ -106,10 +109,19 @@ namespace ObjectOrientedPractics.View.Tabs
         {
             // Создаём элементы интерфейса.
             InitializeComponent();
+
+            // Подключаем изменение приоритета.
+            isPriorityCheckBox.CheckedChanged +=
+                IsPriorityCheckBox_CheckedChanged;
+
+            // Подключаем генерацию заказов.
             GenerateOrdersButton.Click += GenerateOrdersButton_Click;
 
-            // Запрещаем редактировать ID.
+            // Запрещаем редактирование ID.
             IdTextBox.ReadOnly = true;
+
+            // Отключаем флажок приоритета.
+            isPriorityCheckBox.Enabled = false;
 
             // Восстанавливаем цвета.
             ResetColors();
@@ -120,15 +132,40 @@ namespace ObjectOrientedPractics.View.Tabs
             // Подключаем кнопку Remove.
             RightButton.Click += RemoveCustomerButton_Click;
 
-            // Подключаем обработчик выбора покупателя.
+            // Подключаем выбор покупателя.
             СustomersListBox.SelectedIndexChanged +=
                 CustomersListBox_SelectedIndexChanged;
 
             // Подключаем обработчик клавиатуры.
             СustomersListBox.KeyDown +=
                 CustomersListBox_KeyDown;
+        }
+        /// <summary>
+        /// Изменяет приоритет покупателя.
+        /// </summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Данные события.</param>
+        private void IsPriorityCheckBox_CheckedChanged(
+            object? sender, EventArgs e)
+        {
+            // Пропускаем обновление формы.
+            if (_isUpdatingCustomer)
+            {
+                return;
+            }
 
+            // Получаем выбранный индекс.
+            int index = СustomersListBox.SelectedIndex;
 
+            // Проверяем допустимость индекса.
+            if (index < 0 || index >= _customers.Count)
+            {
+                return;
+            }
+
+            // Сохраняем приоритет покупателя.
+            _customers[index].IsPriority =
+                isPriorityCheckBox.Checked;
         }
 
         /// <summary>
@@ -251,59 +288,94 @@ namespace ObjectOrientedPractics.View.Tabs
         /// Генерирует случайные заказы покупателей.
         /// </summary>
         /// <param name="sender">Источник события.</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">Данные события.</param>
         private void GenerateOrdersButton_Click(
             object? sender, EventArgs e)
         {
+            // Проверяем наличие покупателей.
             if (_customers.Count == 0)
             {
                 MessageBox.Show("Нет покупателей.");
                 return;
             }
 
+            // Проверяем наличие товаров.
             if (_items.Count == 0)
             {
                 MessageBox.Show("Нет товаров.");
                 return;
             }
 
+            // Храним количество созданных заказов.
             int createdCount = 0;
 
-            // Создаём заказы для всех покупателей.
+            // Перебираем покупателей.
             foreach (Customer customer in _customers)
             {
+                // Определяем количество заказов.
                 int ordersCount = Random.Shared.Next(1, 4);
 
+                // Создаём заказы покупателя.
                 for (int i = 0; i < ordersCount; i++)
                 {
+                    // Получаем адрес покупателя.
                     Address address = customer.Address;
 
-                    // Создаём заказ с адресом доставки.
-                    Order order = new Order
+                    // Объявляем заказ.
+                    Order order;
+
+                    // Проверяем приоритет покупателя.
+                    if (customer.IsPriority)
                     {
-                        DeliveryAddress = new Address(
+                        // Создаём приоритетный заказ.
+                        order = new PriorityOrder();
+                    }
+                    else
+                    {
+                        // Создаём обычный заказ.
+                        order = new Order();
+                    }
+
+                    // Проверяем наличие индекса.
+                    if (address.Index == 0)
+                    {
+                        // Создаём пустой адрес.
+                        order.DeliveryAddress = new Address();
+                    }
+                    else
+                    {
+                        // Копируем адрес доставки.
+                        order.DeliveryAddress = new Address(
                             address.Index,
                             address.Country,
                             address.City,
                             address.Street,
                             address.Building,
-                            address.Apartment)
-                    };
+                            address.Apartment);
+                    }
 
-                    // Добавляем случайные товары.
+                    // Определяем количество товаров.
                     int itemsCount = Random.Shared.Next(1, 6);
 
+                    // Добавляем случайные товары.
                     for (int j = 0; j < itemsCount; j++)
                     {
+                        // Получаем случайный индекс.
                         int index = Random.Shared.Next(_items.Count);
+
+                        // Добавляем товар в заказ.
                         order.Items.Add(_items[index]);
                     }
 
+                    // Сохраняем заказ покупателя.
                     customer.Orders.Add(order);
+
+                    // Увеличиваем счётчик.
                     createdCount++;
                 }
             }
 
+            // Показываем результат генерации.
             MessageBox.Show(
                 $"Создано заказов: {createdCount}",
                 "Генерация заказов",
@@ -312,50 +384,75 @@ namespace ObjectOrientedPractics.View.Tabs
         }
 
 
+
         /// <summary>
         /// Отображает выбранного покупателя.
         /// </summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Данные события.</param>
         private void CustomersListBox_SelectedIndexChanged(
             object? sender, EventArgs e)
         {
-            // Получаем индекс выбранного элемента.
-            int index = СustomersListBox.SelectedIndex;
+            // Блокируем изменение приоритета.
+            _isUpdatingCustomer = true;
 
-            // Проверяем наличие выбора.
-            if (index == -1)
+            try
             {
-                // Прерываем обработчик.
-                return;
+                // Получаем выбранный индекс.
+                int index = СustomersListBox.SelectedIndex;
+
+                // Проверяем наличие выбора.
+                if (index == -1)
+                {
+                    // Сбрасываем флажок.
+                    isPriorityCheckBox.Checked = false;
+
+                    // Отключаем флажок.
+                    isPriorityCheckBox.Enabled = false;
+
+                    return;
+                }
+
+                // Получаем покупателя.
+                Customer customer = _customers[index];
+
+                // Показываем ID.
+                IdTextBox.Text = customer.Id.ToString();
+
+                // Показываем полное имя.
+                CostTextBox.Text = customer.Fullname;
+
+                // Включаем флажок.
+                isPriorityCheckBox.Enabled = true;
+
+                // Показываем приоритет.
+                isPriorityCheckBox.Checked = customer.IsPriority;
+
+                // Получаем адрес покупателя.
+                Address source = customer.Address;
+
+                // Проверяем наличие индекса.
+                if (source.Index == 0)
+                {
+                    // Устанавливаем пустой адрес.
+                    addressControl1.Address = new Address();
+                }
+                else
+                {
+                    // Создаём копию адреса.
+                    addressControl1.Address = new Address(
+                        source.Index,
+                        source.Country,
+                        source.City,
+                        source.Street,
+                        source.Building,
+                        source.Apartment);
+                }
             }
-
-            // Получаем выбранного покупателя.
-            Customer customer = _customers[index];
-
-            // Показываем ID.
-            IdTextBox.Text = customer.Id.ToString();
-
-            // Показываем полное имя.
-            CostTextBox.Text = customer.Fullname;
-
-            // Получаем адрес покупателя.
-            Address source = customer.Address;
-
-            // Проверяем наличие заполненного индекса.
-            if (source.Index == 0)
+            finally
             {
-                // Устанавливаем пустой адрес.
-                addressControl1.Address = new Address();
-            }
-            else
-            {
-                // Создаём копию адреса.
-                addressControl1.Address = new Address(
-                    source.Index,
-                    source.Country,
-                    source.City,
-                    source.Street,
-                    source.Building,
-                    source.Apartment);
+                // Возобновляем обработку событий.
+                _isUpdatingCustomer = false;
             }
         }
 
@@ -410,31 +507,46 @@ namespace ObjectOrientedPractics.View.Tabs
                 return false;
             }
         }
-
         /// <summary>
         /// Очищает форму покупателя.
         /// </summary>
         private void ResetForm()
         {
-            // Снимаем выделение в списке.
-            СustomersListBox.ClearSelected();
+            // Блокируем обработчики.
+            _isUpdatingCustomer = true;
 
-            // Очищаем поле ID.
-            IdTextBox.Clear();
+            try
+            {
+                // Снимаем выделение.
+                СustomersListBox.ClearSelected();
 
-            // Очищаем поле имени.
-            CostTextBox.Clear();
+                // Очищаем идентификатор.
+                IdTextBox.Clear();
 
-            // Создаём пустой адрес.
-            addressControl1.Address = new Address();
+                // Очищаем имя.
+                CostTextBox.Clear();
 
-            // Восстанавливаем стандартные цвета.
-            ResetColors();
+                // Создаём пустой адрес.
+                addressControl1.Address = new Address();
 
-            // Устанавливаем фокус на поле имени.
-            CostTextBox.Focus();
+                // Сбрасываем приоритет.
+                isPriorityCheckBox.Checked = false;
+
+                // Отключаем флажок.
+                isPriorityCheckBox.Enabled = false;
+
+                // Восстанавливаем цвета.
+                ResetColors();
+
+                // Устанавливаем фокус.
+                CostTextBox.Focus();
+            }
+            finally
+            {
+                // Возобновляем обработку событий.
+                _isUpdatingCustomer = false;
+            }
         }
-
         /// <summary>
         /// Восстанавливает цвета полей.
         /// </summary>

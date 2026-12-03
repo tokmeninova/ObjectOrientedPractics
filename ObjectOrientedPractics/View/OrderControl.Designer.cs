@@ -1,5 +1,6 @@
 ﻿using System.Xml.Linq;
-
+using System.Drawing;
+using System.Windows.Forms;
 namespace ObjectOrientedPractics.View
 {
     partial class OrderControl
@@ -30,6 +31,7 @@ namespace ObjectOrientedPractics.View
         /// </summary>
         private void InitializeComponent()
         {
+            
             amountValueLabel = new Label();
             totalTableLayoutPanel = new TableLayoutPanel();
             amountTitleLabel = new Label();
@@ -49,11 +51,59 @@ namespace ObjectOrientedPractics.View
             statusLabel = new Label();
             statusComboBox = new ComboBox();
             rightTableLayoutPanel = new TableLayoutPanel();
+            priorityOptionsPanel = new Panel();
+            priorityOptionsLabel = new Label();
+            deliveryTimeLabel = new Label();
+            deliveryTimeComboBox = new ComboBox();
             totalTableLayoutPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)orderItemsDataGridView).BeginInit();
             orderDetailsPanel.SuspendLayout();
             rightTableLayoutPanel.SuspendLayout();
+            priorityOptionsPanel.SuspendLayout();
             SuspendLayout();
+            //
+            // priorityOptionsPanel
+            //
+            priorityOptionsPanel.Controls.Add(priorityOptionsLabel);
+            priorityOptionsPanel.Controls.Add(deliveryTimeLabel);
+            priorityOptionsPanel.Controls.Add(deliveryTimeComboBox);
+            priorityOptionsPanel.Dock = DockStyle.Fill;
+            priorityOptionsPanel.Margin = new Padding(0);
+            priorityOptionsPanel.Name = "priorityOptionsPanel";
+            priorityOptionsPanel.Size = new Size(480, 75);
+            priorityOptionsPanel.TabIndex = 2;
+            priorityOptionsPanel.Visible = false;
+            //
+            // priorityOptionsLabel
+            //
+            priorityOptionsLabel.AutoSize = true;
+            priorityOptionsLabel.Font =
+                new Font("Segoe UI", 9F, FontStyle.Bold);
+            priorityOptionsLabel.Location = new Point(3, 5);
+            priorityOptionsLabel.Name = "priorityOptionsLabel";
+            priorityOptionsLabel.Text = "Priority Options";
+            //
+            // deliveryTimeLabel
+            //
+            deliveryTimeLabel.AutoSize = true;
+            deliveryTimeLabel.Location = new Point(3, 36);
+            deliveryTimeLabel.Name = "deliveryTimeLabel";
+            deliveryTimeLabel.Text = "Delivery Time:";
+            //
+            // deliveryTimeComboBox
+            //
+            deliveryTimeComboBox.Anchor =
+                AnchorStyles.Top |
+                AnchorStyles.Left |
+                AnchorStyles.Right;
+            deliveryTimeComboBox.DropDownStyle =
+                ComboBoxStyle.DropDownList;
+            deliveryTimeComboBox.FormattingEnabled = true;
+            deliveryTimeComboBox.Location = new Point(110, 32);
+            deliveryTimeComboBox.MaximumSize = new Size(220, 0);
+            deliveryTimeComboBox.Name = "deliveryTimeComboBox";
+            deliveryTimeComboBox.Size = new Size(220, 28);
+            deliveryTimeComboBox.TabIndex = 0;
             // 
             // amountValueLabel
             // 
@@ -130,7 +180,10 @@ namespace ObjectOrientedPractics.View
             // 
             // deliveryAddressControl
             // 
-            deliveryAddressControl.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            deliveryAddressControl.Anchor =
+             AnchorStyles.Top |
+             AnchorStyles.Left |
+             AnchorStyles.Right;
             deliveryAddressControl.Location = new Point(0, 142);
             deliveryAddressControl.Margin = new Padding(0);
             deliveryAddressControl.MaximumSize = new Size(550, 190);
@@ -138,6 +191,9 @@ namespace ObjectOrientedPractics.View
             deliveryAddressControl.Name = "deliveryAddressControl";
             deliveryAddressControl.Size = new Size(480, 190);
             deliveryAddressControl.TabIndex = 2;
+            deliveryAddressControl.Visible = false;
+            deliveryAddressControl.Enabled = false;
+            deliveryAddressControl.TabStop = false;
             // 
             // orderItemsLabel
             // 
@@ -171,6 +227,8 @@ namespace ObjectOrientedPractics.View
             orderItemsDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             orderItemsDataGridView.Size = new Size(474, 223);
             orderItemsDataGridView.TabIndex = 3;
+            orderItemsDataGridView.AllowUserToResizeColumns = false;
+            orderItemsDataGridView.AllowUserToOrderColumns = false;
             // 
             // selectedOrderLabel
             // 
@@ -216,6 +274,7 @@ namespace ObjectOrientedPractics.View
             idTextBox.MaximumSize = new Size(220, 28);
             idTextBox.Name = "idTextBox";
             idTextBox.ReadOnly = true;
+            idTextBox.TabStop = false;
             idTextBox.Size = new Size(208, 27);
             idTextBox.TabIndex = 0;
             // 
@@ -236,6 +295,7 @@ namespace ObjectOrientedPractics.View
             createdTextBox.MaximumSize = new Size(220, 28);
             createdTextBox.Name = "createdTextBox";
             createdTextBox.ReadOnly = true;
+            createdTextBox.TabStop = false;
             createdTextBox.Size = new Size(208, 27);
             createdTextBox.TabIndex = 1;
             // 
@@ -252,34 +312,68 @@ namespace ObjectOrientedPractics.View
             // statusComboBox
             // 
             statusComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            statusComboBox.Enabled = false;
             statusComboBox.Location = new Point(84, 75);
             statusComboBox.Margin = new Padding(3, 3, 0, 3);
             statusComboBox.MaximumSize = new Size(220, 0);
             statusComboBox.Name = "statusComboBox";
             statusComboBox.Size = new Size(208, 28);
             statusComboBox.TabIndex = 2;
-            // 
+            //
             // rightTableLayoutPanel
-            // 
+            //
             rightTableLayoutPanel.ColumnCount = 1;
-            rightTableLayoutPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            rightTableLayoutPanel.Controls.Add(selectedOrderLabel, 0, 0);
-            rightTableLayoutPanel.Controls.Add(orderDetailsPanel, 0, 1);
-            rightTableLayoutPanel.Controls.Add(deliveryAddressControl, 0, 2);
-            rightTableLayoutPanel.Controls.Add(orderItemsLabel, 0, 3);
-            rightTableLayoutPanel.Controls.Add(orderItemsDataGridView, 0, 4);
-            rightTableLayoutPanel.Controls.Add(totalTableLayoutPanel, 0, 5);
+            rightTableLayoutPanel.ColumnStyles.Add(
+                new ColumnStyle(SizeType.Percent, 100F));
+
+            rightTableLayoutPanel.Controls.Add(
+                selectedOrderLabel, 0, 0);
+
+            rightTableLayoutPanel.Controls.Add(
+                orderDetailsPanel, 0, 1);
+
+            rightTableLayoutPanel.Controls.Add(
+                priorityOptionsPanel, 0, 2);
+
+            rightTableLayoutPanel.Controls.Add(
+                deliveryAddressControl, 0, 3);
+
+            rightTableLayoutPanel.Controls.Add(
+                orderItemsLabel, 0, 4);
+
+            rightTableLayoutPanel.Controls.Add(
+                orderItemsDataGridView, 0, 5);
+
+            rightTableLayoutPanel.Controls.Add(
+                totalTableLayoutPanel, 0, 6);
+
             rightTableLayoutPanel.Dock = DockStyle.Fill;
             rightTableLayoutPanel.Location = new Point(0, 0);
-            rightTableLayoutPanel.MinimumSize = new Size(370, 480);
+            rightTableLayoutPanel.MinimumSize = new Size(370, 550);
             rightTableLayoutPanel.Name = "rightTableLayoutPanel";
-            rightTableLayoutPanel.RowCount = 6;
-            rightTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
-            rightTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 108F));
-            rightTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 190F));
-            rightTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 27F));
-            rightTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            rightTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
+            rightTableLayoutPanel.RowCount = 7;
+
+            rightTableLayoutPanel.RowStyles.Add(
+                new RowStyle(SizeType.Absolute, 34F));
+
+            rightTableLayoutPanel.RowStyles.Add(
+                new RowStyle(SizeType.Absolute, 108F));
+
+            rightTableLayoutPanel.RowStyles.Add(
+                new RowStyle(SizeType.Absolute, 0F));
+
+            rightTableLayoutPanel.RowStyles.Add(
+                new RowStyle(SizeType.Absolute, 190F));
+
+            rightTableLayoutPanel.RowStyles.Add(
+                new RowStyle(SizeType.Absolute, 27F));
+
+            rightTableLayoutPanel.RowStyles.Add(
+                new RowStyle(SizeType.Percent, 100F));
+
+            rightTableLayoutPanel.RowStyles.Add(
+                new RowStyle(SizeType.Absolute, 48F));
+
             rightTableLayoutPanel.Size = new Size(480, 630);
             rightTableLayoutPanel.TabIndex = 0;
             // 
@@ -296,12 +390,30 @@ namespace ObjectOrientedPractics.View
             orderDetailsPanel.ResumeLayout(false);
             orderDetailsPanel.PerformLayout();
             rightTableLayoutPanel.ResumeLayout(false);
+            priorityOptionsPanel.ResumeLayout(false);
+            priorityOptionsPanel.PerformLayout();
             rightTableLayoutPanel.PerformLayout();
             ResumeLayout(false);
         }
 
         #endregion
-
+        private void SetOrderDetailsAvailability(bool hasOrder)
+        {
+            statusComboBox.Enabled = hasOrder;
+            deliveryAddressControl.Visible = hasOrder;
+        }
+        private void SetPriorityOptionsVisibility(bool isVisible)
+        {
+            priorityOptionsPanel.Visible = isVisible;
+            if (isVisible)
+            {
+                rightTableLayoutPanel.RowStyles[2].Height = 75F;
+            }
+            else
+            {
+                rightTableLayoutPanel.RowStyles[2].Height = 0F;
+            }
+        }
         private Label amountValueLabel;
         private TableLayoutPanel totalTableLayoutPanel;
         private Label amountTitleLabel;
@@ -321,5 +433,9 @@ namespace ObjectOrientedPractics.View
         private Label statusLabel;
         private ComboBox statusComboBox;
         private TableLayoutPanel rightTableLayoutPanel;
+        private Panel priorityOptionsPanel;
+        private Label priorityOptionsLabel;
+        private Label deliveryTimeLabel;
+        private ComboBox deliveryTimeComboBox;
     }
 }

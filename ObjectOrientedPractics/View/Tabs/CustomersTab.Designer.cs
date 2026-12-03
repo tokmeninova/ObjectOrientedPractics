@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            isPriorityCheckBox = new CheckBox();
             CustomersLabel = new Label();
             button1 = new Button();
             tableLayoutPanel1 = new TableLayoutPanel();
@@ -55,6 +56,14 @@
             TableLayout.SuspendLayout();
             RightPanel.SuspendLayout();
             SuspendLayout();
+            // isPriorityCheckBox
+            isPriorityCheckBox.AutoSize = true;
+            isPriorityCheckBox.Location = new Point(84, 108);
+            isPriorityCheckBox.Name = "isPriorityCheckBox";
+            isPriorityCheckBox.Size = new Size(100, 24);
+            isPriorityCheckBox.Text = "Is Priority";
+            isPriorityCheckBox.Enabled = false;
+            isPriorityCheckBox.UseVisualStyleBackColor = true;
             // 
             // CustomersLabel
             // 
@@ -265,6 +274,7 @@
             // 
             RightPanel.AutoScroll = true;
             RightPanel.BackColor = Color.White;
+            RightPanel.Controls.Add(isPriorityCheckBox);
             RightPanel.Controls.Add(addressControl1);
             RightPanel.Controls.Add(GenerateOrdersButton);
             RightPanel.Controls.Add(CostLabel);
@@ -337,5 +347,6 @@
         private Button GenerateCustomerButton;
         private Controls.AddressControl addressControl1;
         private Button GenerateOrdersButton;
+        private CheckBox isPriorityCheckBox;
     }
 }

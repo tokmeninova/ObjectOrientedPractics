@@ -20,7 +20,9 @@ namespace ObjectOrientedPractics.Services
             {
                 Formatting = Formatting.Indented,
                 PreserveReferencesHandling =
-                    PreserveReferencesHandling.Objects
+                    PreserveReferencesHandling.Objects,
+                TypeNameHandling = TypeNameHandling.Auto,
+                SerializationBinder = new OrderSerializationBinder()
             };
 
         /// <summary>
