@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.Windows.Forms;
 using ObjectOrientedPractics.Model;
-
+using ObjectOrientedPractics.Model.Enums;
+using ObjectOrientedPractics.Model.Orders;
+using System.ComponentModel;
 
 namespace ObjectOrientedPractics.View.Tabs
 {
@@ -46,6 +48,8 @@ namespace ObjectOrientedPractics.View.Tabs
             // В частности, здесь появляются ListBox, ComboBox, кнопки и надписи.
             InitializeComponent();
 
+            InitializeDiscountControls();
+            RefreshDiscountsAndTotals();
             // Подписываемся на изменение выбранного покупателя.
             // Сначала отписываем тот же обработчик, если он уже подключён в Designer.
             // Это предотвращает его повторное выполнение при одном выборе.
@@ -266,18 +270,15 @@ namespace ObjectOrientedPractics.View.Tabs
         }
 
         /// <summary>
-        /// Выводит общую стоимость корзины выбранного покупателя.
-        /// Если покупатель не выбран, выводит нулевую стоимость.
-        /// Отображает значение в формате с двумя знаками после запятой.
+        /// Обновляет стоимость корзины с учётом скидок.
         /// </summary>
         private void UpdateAmount()
         {
-            // Получаем рассчитанную стоимость из Cart, не суммируя товары вручную.
-            // Оператор ?? подставляет 0, если покупатель не выбран.
             double amount = CurrentCustomer?.Cart.Amount ?? 0.0;
 
-            // N2 оставляет две десятичные цифры и использует текущую культуру ОС.
             amountValueLabel.Text = amount.ToString("N2");
+
+            RefreshDiscountsAndTotals();
         }
 
         /// <summary>
@@ -449,9 +450,25 @@ namespace ObjectOrientedPractics.View.Tabs
             // Устанавливаем начальный статус.
             order.Status = OrderStatus.New;
 
-            // Копируем товары корзины.
+            // Копируем товары корзины в заказ.
             order.Items = new List<Item>(
                 CurrentCustomer.Cart.Items);
+
+            // Применяем выбранные скидки.
+            try
+            {
+                ApplySelectedDiscountsToOrder(order);
+            }
+            catch (InvalidOperationException ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "Ошибка применения скидок",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return;
+            }
 
             // Добавляем заказ покупателю.
             CurrentCustomer.Orders.Add(order);
@@ -462,9 +479,12 @@ namespace ObjectOrientedPractics.View.Tabs
             // Обновляем интерфейс.
             UpdateCartList();
 
-            // Показываем сообщение.
+            // Показываем информацию о созданном заказе.
             MessageBox.Show(
-                $"Заказ №{order.Id} успешно создан!",
+                $"Заказ #{order.Id} успешно создан!\n" +
+                $"Amount: {order.Amount:N2}\n" +
+                $"Discount: {order.DiscountAmount:N2}\n" +
+                $"Total: {order.Total:N2}",
                 "Создание заказа",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);

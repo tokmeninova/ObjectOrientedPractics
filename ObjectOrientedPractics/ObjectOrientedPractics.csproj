@@ -9,6 +9,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Remove="View\Tabs\CartsTab.resx" />
+    <EmbeddedResource Remove="View\Tabs\CustomersTab.Discounts.resx" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 

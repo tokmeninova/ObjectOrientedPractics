@@ -7,7 +7,7 @@ namespace ObjectOrientedPractics.Model
     /// <summary>
     /// Представляет адрес доставки покупателя.
     /// </summary>
-    public class Address
+    public class Address : ICloneable, IEquatable<Address>
     {
         /// <summary>
         /// Почтовый индекс.
@@ -159,7 +159,6 @@ namespace ObjectOrientedPractics.Model
                    $"{Street}, {Building}, {Apartment}";
         }
 
-
         /// <summary>
         /// Создаёт пустой адрес.
         /// </summary>
@@ -196,8 +195,68 @@ namespace ObjectOrientedPractics.Model
             Street = street;
             Building = building;
             Apartment = apartment;
-        }
 
+        }
+        /// <summary>
+        /// Создаёт копию адреса.
+        /// </summary>
+        /// <returns>Копия объекта Address.</returns>
+        public object Clone()
+        {
+            return MemberwiseClone();
+        }
+        /// <summary>
+        /// Сравнивает текущий адрес с другим адресом.
+        /// </summary>
+        /// <param name="other">Другой адрес.</param>
+        /// <returns>True, если адреса равны.</returns>
+        public bool Equals(Address? other)
+        {
+            if (other == null)
+            {
+                return false;
+            }
+
+            if (ReferenceEquals(this, other))
+            {
+                return true;
+            }
+
+            return Index == other.Index &&
+                   Country == other.Country &&
+                   City == other.City &&
+                   Street == other.Street &&
+                   Building == other.Building &&
+                   Apartment == other.Apartment;
+        }
+        /// <summary>
+        /// Сравнивает текущий объект с другим объектом.
+        /// </summary>
+        /// <param name="obj">Объект для сравнения.</param>
+        /// <returns>True, если объекты равны.</returns>
+        public override bool Equals(object? obj)
+        {
+            if (obj is not Address)
+            {
+                return false;
+            }
+
+            return Equals((Address)obj);
+        }
+        /// <summary>
+        /// Возвращает хеш-код адреса.
+        /// </summary>
+        /// <returns>Хеш-код адреса.</returns>
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(
+                Index,
+                Country,
+                City,
+                Street,
+                Building,
+                Apartment);
+        }
 
     }
 }

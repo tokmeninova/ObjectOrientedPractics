@@ -1,7 +1,9 @@
-﻿using System;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using ObjectOrientedPractics.Model;
+using ObjectOrientedPractics.Model.Discounts;
+using ObjectOrientedPractics.Model.Orders;
+using System;
 
 namespace ObjectOrientedPractics.Services
 {
@@ -11,33 +13,46 @@ namespace ObjectOrientedPractics.Services
     public class OrderSerializationBinder : ISerializationBinder
     {
         /// <summary>
-        /// Возвращает тип объекта.
+        /// Определяет тип объекта при загрузке данных.
         /// </summary>
         /// <param name="assemblyName">Имя сборки.</param>
         /// <param name="typeName">Имя типа.</param>
-        /// <returns>Тип заказа.</returns>
+        /// <returns>Тип объекта.</returns>
         public Type BindToType(
-            string? assemblyName, string typeName)
+            string? assemblyName,
+            string typeName)
         {
-            // Проверяем тип обычного заказа.
-            if (typeName == typeof(Order).FullName)
+            if (typeName == typeof(Order).FullName ||
+                typeName == "ObjectOrientedPractics.Model.Order")
             {
                 return typeof(Order);
             }
 
-            // Проверяем тип приоритетного заказа.
-            if (typeName == typeof(PriorityOrder).FullName)
+            if (typeName == typeof(PriorityOrder).FullName ||
+                typeName == "ObjectOrientedPractics.Model.PriorityOrder")
             {
                 return typeof(PriorityOrder);
             }
 
-            // Запрещаем неизвестный тип.
-            throw new JsonSerializationException(
-                "Недопустимый тип объекта.");
-        }
+            if (typeName == typeof(PointsDiscount).FullName ||
+                typeName == "ObjectOrientedPractics.Model.PointsDiscount" ||
+                typeName == "ObjectOrientedPractics.Model.Discounts.PointsDiscount")
+            {
+                return typeof(PointsDiscount);
+            }
 
+            if (typeName == typeof(PercentDiscount).FullName ||
+                typeName == "ObjectOrientedPractics.Model.PercentDiscount" ||
+                typeName == "ObjectOrientedPractics.Model.Discounts.PercentDiscount")
+            {
+                return typeof(PercentDiscount);
+            }
+
+            throw new JsonSerializationException(
+                "Недопустимый тип объекта: " + typeName);
+        }
         /// <summary>
-        /// Сохраняет имя типа объекта.
+        /// Сохраняет имя разрешённого типа объекта.
         /// </summary>
         /// <param name="serializedType">Тип объекта.</param>
         /// <param name="assemblyName">Имя сборки.</param>
@@ -47,18 +62,16 @@ namespace ObjectOrientedPractics.Services
             out string? assemblyName,
             out string? typeName)
         {
-            // Проверяем допустимость типа.
             if (serializedType != typeof(Order) &&
-                serializedType != typeof(PriorityOrder))
+                serializedType != typeof(PriorityOrder) &&
+                serializedType != typeof(PointsDiscount) &&
+                serializedType != typeof(PercentDiscount))
             {
                 throw new JsonSerializationException(
                     "Недопустимый тип объекта.");
             }
 
-            // Не сохраняем имя сборки.
             assemblyName = null;
-
-            // Сохраняем полное имя типа.
             typeName = serializedType.FullName;
         }
     }

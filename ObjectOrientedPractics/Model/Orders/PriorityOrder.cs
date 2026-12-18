@@ -1,8 +1,8 @@
-﻿
+﻿using ObjectOrientedPractics.Model.Enums;
 using System;
 using System.Collections.Generic;
 
-namespace ObjectOrientedPractics.Model
+namespace ObjectOrientedPractics.Model.Orders
 {
     /// <summary>
     /// Хранит данные о приоритетном заказе.

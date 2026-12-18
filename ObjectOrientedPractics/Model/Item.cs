@@ -4,10 +4,12 @@ using ObjectOrientedPractics.Services;
 namespace ObjectOrientedPractics.Model;
 
 using Newtonsoft.Json;
+using ObjectOrientedPractics.Model.Enums;
+
 /// <summary>
 /// Хранит данные о товаре.
 /// </summary>
-public class Item
+public class Item : ICloneable, IEquatable<Item>, IComparable<Item>
 {
     /// <summary>
     /// Идентификатор товара.
@@ -177,6 +179,14 @@ public class Item
         // Учитываем сохранённый ID.
         IdGenerator.RegisterExistingId(id);
     }
+    /// <summary>
+    /// Создает копию товара.
+    /// </summary>
+    /// <returns>Копия объекта Item.</returns>
+    public object Clone()
+    {
+        return MemberwiseClone();
+    }
 
     /// <summary>
     /// Возвращает название товара.
@@ -185,5 +195,61 @@ public class Item
     public override string ToString()
     {
         return Name;
+    }
+
+    /// <summary>
+    /// Сравнивает текущий товар с другим товаром.
+    /// </summary>
+    /// <param name="other">Другой товар.</param>
+    /// <returns>True, если товары равны.</returns>
+    public bool Equals(Item? other)
+    {
+        if (other == null)
+        {
+            return false;
+        }
+
+        if (ReferenceEquals(this, other))
+        {
+            return true;
+        }
+
+        return Id == other.Id;
+    }
+    /// <summary>
+    /// Сравнивает текущий объект с другим объектом.
+    /// </summary>
+    /// <param name="obj">Объект для сравнения.</param>
+    /// <returns>True, если объекты равны.</returns>
+    public override bool Equals(object? obj)
+    {
+        if (obj is not Item)
+        {
+            return false;
+        }
+
+        return Equals((Item)obj);
+    }
+    /// <summary>
+    /// Возвращает хеш-код товара.
+    /// </summary>
+    /// <returns>Хеш-код товара.</returns>
+    public override int GetHashCode()
+    {
+        return Id.GetHashCode();
+    }
+    /// <summary>
+    /// Сравнивает товары по стоимости.
+    /// </summary>
+    /// <param name="other">Другой товар.</param>
+    /// <returns>Результат сравнения товаров.</returns>
+    public int CompareTo(Item? other)
+    {
+        if (other == null)
+        {
+            return 1;
+        }
+
+        return Cost.CompareTo(other.Cost);
     }
 }

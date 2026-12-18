@@ -1,4 +1,6 @@
 ﻿using ObjectOrientedPractics.Model;
+using ObjectOrientedPractics.Model.Enums;
+using ObjectOrientedPractics.Model.Orders;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -47,6 +49,7 @@ namespace ObjectOrientedPractics.View
 
                 // Обновляем сведения.
                 UpdateDetails();
+                RefreshOrderTotals();
             }
         }
 
@@ -57,7 +60,7 @@ namespace ObjectOrientedPractics.View
         {
             // Создаём элементы интерфейса.
             InitializeComponent();
-
+            InitializeOrderTotals();
             // Добавляем интервалы доставки.
             foreach (string interval in
                 PriorityOrder.DeliveryTimeIntervals)

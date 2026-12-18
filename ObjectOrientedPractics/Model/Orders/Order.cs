@@ -2,14 +2,15 @@
 using System.Collections.Generic;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
+using ObjectOrientedPractics.Model.Enums;
 
-namespace ObjectOrientedPractics.Model
+namespace ObjectOrientedPractics.Model.Orders
 {
     /// <summary>
     /// Хранит сведения о заказе покупателя, товарах, адресе доставки
     /// и последовательности изменений его статуса.
     /// </summary>
-    public class Order
+    public class Order : IEquatable<Order>
     {
         /// <summary>
         /// Хранит историю статусов: каждой дате и времени соответствует
@@ -57,7 +58,7 @@ namespace ObjectOrientedPractics.Model
         /// Возвращает и задаёт адрес доставки заказа.
         /// </summary>
         public Address DeliveryAddress { get; set; }
-
+       
         /// <summary>
         /// Перенумеровывает заказы последовательно с 1.
         /// </summary>
@@ -205,6 +206,29 @@ namespace ObjectOrientedPractics.Model
                 return total;
             }
         }
+        /// <summary>
+        /// Возвращает и задаёт размер скидки,
+        /// применённой к заказу.
+        /// </summary>
+        public double DiscountAmount { get; set; }
+
+        /// <summary>
+        /// Возвращает итоговую стоимость заказа
+        /// с учётом применённой скидки.
+        /// </summary>
+        [JsonIgnore]
+        public double Total
+        {
+            get
+            {
+                // Получаем стоимость всех товаров.
+                double amount = Amount;
+
+                // Вычитаем применённую скидку.
+                return amount - DiscountAmount;
+            }
+        }
+
 
         /// <summary>
         /// Создаёт экземпляр класса <see cref="Order"/>
@@ -358,5 +382,52 @@ namespace ObjectOrientedPractics.Model
                 _nextId = checked(Id + 1);
             }
         }
+
+
+        /// <summary>
+        /// Сравнивает текущий заказ с другим заказом.
+        /// </summary>
+        /// <param name="other">Другой заказ.</param>
+        /// <returns>True, если заказы равны.</returns>
+        public bool Equals(Order? other)
+        {
+            if (other == null)
+            {
+                return false;
+            }
+
+            if (ReferenceEquals(this, other))
+            {
+                return true;
+            }
+
+            return Id == other.Id;
+        }
+
+        /// <summary>
+        /// Сравнивает текущий объект с другим объектом.
+        /// </summary>
+        /// <param name="obj">Объект для сравнения.</param>
+        /// <returns>True, если объекты равны.</returns>
+        public override bool Equals(object? obj)
+        {
+            if (obj is not Order)
+            {
+                return false;
+            }
+
+            return Equals((Order)obj);
+        }
+
+        /// <summary>
+        /// Возвращает хеш-код заказа.
+        /// </summary>
+        /// <returns>Хеш-код заказа.</returns>
+        public override int GetHashCode()
+        {
+            return Id.GetHashCode();
+        }
+
     }
 }
+

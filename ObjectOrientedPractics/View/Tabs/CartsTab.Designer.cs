@@ -2,14 +2,8 @@
 {
     partial class CartsTab
     {
-        /// <summary>
-        /// Обязательная переменная конструктора.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Освобождает используемые ресурсы.
-        /// </summary>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -21,9 +15,6 @@
 
         #region Код, автоматически созданный конструктором компонентов
 
-        /// <summary>
-        /// Инициализирует интерфейс вкладки корзины.
-        /// </summary>
         private void InitializeComponent()
         {
             TabTableLayout = new TableLayoutPanel();
@@ -45,6 +36,20 @@
             createOrderButton = new Button();
             removeItemButton = new Button();
             clearCartButton = new Button();
+            discountsAreaPanel = new TableLayoutPanel();
+            discountsGroupBox = new Panel();
+            discountsHeaderLabel = new Label();
+            discountsCheckedListBox = new CheckedListBox();
+            discountSummaryPanel = new TableLayoutPanel();
+            discountTitleLabel = new Label();
+            discountAmountValueLabel = new Label();
+            totalSummaryPanel = new TableLayoutPanel();
+            totalTitleLabel = new Label();
+            totalValueLabel = new Label();
+            discountsAreaPanel.SuspendLayout();
+            discountsGroupBox.SuspendLayout();
+            discountSummaryPanel.SuspendLayout();
+            totalSummaryPanel.SuspendLayout();
             TabTableLayout.SuspendLayout();
             leftpanel.SuspendLayout();
             leftLayoutPanel.SuspendLayout();
@@ -53,9 +58,6 @@
             amountLayoutPanel.SuspendLayout();
             buttonsLayoutPanel.SuspendLayout();
             SuspendLayout();
-            //
-            // TabTableLayout — основная сетка (левая 40%, правая 60%)
-            //
             TabTableLayout.ColumnCount = 2;
             TabTableLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
             TabTableLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
@@ -70,18 +72,12 @@
             TabTableLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             TabTableLayout.Size = new Size(842, 636);
             TabTableLayout.TabIndex = 0;
-            //
-            // leftpanel
-            //
             leftpanel.BackColor = Color.White;
             leftpanel.Controls.Add(leftLayoutPanel);
             leftpanel.Dock = DockStyle.Fill;
             leftpanel.Margin = new Padding(0, 0, 5, 0);
             leftpanel.Name = "leftpanel";
             leftpanel.TabIndex = 0;
-            //
-            // leftLayoutPanel — заголовок, растягиваемый список, кнопка внизу
-            //
             leftLayoutPanel.ColumnCount = 1;
             leftLayoutPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             leftLayoutPanel.Controls.Add(itemsLabel, 0, 0);
@@ -96,9 +92,6 @@
             leftLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             leftLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
             leftLayoutPanel.TabIndex = 0;
-            //
-            // itemsLabel
-            //
             itemsLabel.Anchor = AnchorStyles.Left;
             itemsLabel.AutoSize = true;
             itemsLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 204);
@@ -106,18 +99,12 @@
             itemsLabel.Name = "itemsLabel";
             itemsLabel.TabIndex = 0;
             itemsLabel.Text = "Items";
-            //
-            // itemsListBox
-            //
             itemsListBox.Dock = DockStyle.Fill;
             itemsListBox.FormattingEnabled = true;
             itemsListBox.IntegralHeight = false;
             itemsListBox.Margin = new Padding(3, 0, 3, 5);
             itemsListBox.Name = "itemsListBox";
             itemsListBox.TabIndex = 1;
-            //
-            // addToCartButton
-            //
             addToCartButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             addToCartButton.AutoSize = false;
             addToCartButton.Margin = new Padding(3, 3, 3, 5);
@@ -126,24 +113,18 @@
             addToCartButton.TabIndex = 2;
             addToCartButton.Text = "Add To Cart";
             addToCartButton.UseVisualStyleBackColor = true;
-            //
-            // rightPanel
-            //
             rightPanel.BackColor = Color.White;
             rightPanel.AutoScroll = true;
-            rightPanel.AutoScrollMinSize = new Size(385, 405);
+            rightPanel.AutoScrollMinSize = new Size(400, 660);
             rightPanel.Controls.Add(cartContentPanel);
             rightPanel.Dock = DockStyle.Fill;
             rightPanel.Margin = new Padding(5, 0, 0, 0);
             rightPanel.Name = "rightPanel";
             rightPanel.Size = new Size(489, 620);
             rightPanel.TabIndex = 1;
-            //
-            // cartContentPanel — общая ширина Customer, Cart, суммы и кнопок.
-            // Предел 800 px как в блоке Name на ItemsTab.
-            // По высоте этот блок занимает только верхнюю часть правой области.
-            //
             cartContentPanel.BackColor = Color.White;
+            cartContentPanel.Controls.Add(totalSummaryPanel);
+            cartContentPanel.Controls.Add(discountsAreaPanel);
             cartContentPanel.Controls.Add(buttonsLayoutPanel);
             cartContentPanel.Controls.Add(amountLayoutPanel);
             cartContentPanel.Controls.Add(cartListBox);
@@ -152,13 +133,12 @@
             cartContentPanel.Controls.Add(customerLabel);
             cartContentPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             cartContentPanel.Location = new Point(12, 0);
-            cartContentPanel.MaximumSize = new Size(800, 400);
+            cartContentPanel.MaximumSize = new Size(800, 0);
+            cartContentPanel.MinimumSize = new Size(0, 620);
             cartContentPanel.Name = "cartContentPanel";
-            cartContentPanel.Size = new Size(458, 400);
+            cartContentPanel.Size = new Size(458, 620);
+            cartContentPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             cartContentPanel.TabIndex = 0;
-            //
-            // customerLabel
-            //
             customerLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             customerLabel.Location = new Point(0, 18);
             customerLabel.AutoSize = true;
@@ -166,9 +146,6 @@
             customerLabel.Name = "customerLabel";
             customerLabel.TabIndex = 0;
             customerLabel.Text = "Customer:";
-            //
-            // customersComboBox
-            //
             customersComboBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             customersComboBox.Location = new Point(88, 12);
             customersComboBox.Size = new Size(370, 28);
@@ -177,9 +154,6 @@
             customersComboBox.Margin = new Padding(0, 4, 3, 4);
             customersComboBox.Name = "customersComboBox";
             customersComboBox.TabIndex = 1;
-            //
-            // cartLabel
-            //
             cartLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             cartLabel.Location = new Point(0, 56);
             cartLabel.AutoSize = true;
@@ -187,9 +161,6 @@
             cartLabel.Name = "cartLabel";
             cartLabel.TabIndex = 2;
             cartLabel.Text = "Cart:";
-            //
-            // cartListBox
-            //
             cartListBox.BorderStyle = BorderStyle.FixedSingle;
             cartListBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             cartListBox.Location = new Point(0, 82);
@@ -199,9 +170,6 @@
             cartListBox.Margin = new Padding(3, 0, 3, 4);
             cartListBox.Name = "cartListBox";
             cartListBox.TabIndex = 3;
-            //
-            // amountLayoutPanel
-            //
             amountLayoutPanel.ColumnCount = 1;
             amountLayoutPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             amountLayoutPanel.Controls.Add(amountLabel, 0, 0);
@@ -215,9 +183,6 @@
             amountLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
             amountLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             amountLayoutPanel.TabIndex = 4;
-            //
-            // amountLabel
-            //
             amountLabel.Anchor = AnchorStyles.Right;
             amountLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 204);
             amountLabel.AutoSize = false;
@@ -227,9 +192,6 @@
             amountLabel.TabIndex = 0;
             amountLabel.Text = "Amount:";
             amountLabel.TextAlign = ContentAlignment.MiddleRight;
-            //
-            // amountValueLabel
-            //
             amountValueLabel.Anchor = AnchorStyles.Right;
             amountValueLabel.AutoSize = false;
             amountValueLabel.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 204);
@@ -239,9 +201,6 @@
             amountValueLabel.TabIndex = 1;
             amountValueLabel.Text = "0,00";
             amountValueLabel.TextAlign = ContentAlignment.MiddleRight;
-            //
-            // buttonsLayoutPanel
-            //
             buttonsLayoutPanel.ColumnCount = 4;
             buttonsLayoutPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 118F));
             buttonsLayoutPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
@@ -258,9 +217,6 @@
             buttonsLayoutPanel.RowCount = 1;
             buttonsLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             buttonsLayoutPanel.TabIndex = 5;
-            //
-            // createOrderButton
-            //
             createOrderButton.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             createOrderButton.Margin = new Padding(3, 5, 3, 4);
             createOrderButton.Name = "createOrderButton";
@@ -268,9 +224,6 @@
             createOrderButton.TabIndex = 0;
             createOrderButton.Text = "Create Order";
             createOrderButton.UseVisualStyleBackColor = true;
-            //
-            // removeItemButton
-            //
             removeItemButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             removeItemButton.Margin = new Padding(3, 5, 3, 4);
             removeItemButton.Name = "removeItemButton";
@@ -278,9 +231,6 @@
             removeItemButton.TabIndex = 1;
             removeItemButton.Text = "Remove Item";
             removeItemButton.UseVisualStyleBackColor = true;
-            //
-            // clearCartButton
-            //
             clearCartButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             clearCartButton.Margin = new Padding(3, 5, 3, 4);
             clearCartButton.Name = "clearCartButton";
@@ -288,15 +238,94 @@
             clearCartButton.TabIndex = 2;
             clearCartButton.Text = "Clear Cart";
             clearCartButton.UseVisualStyleBackColor = true;
-            //
-            // CartsTab
-            //
+            discountsAreaPanel.Name = "discountsAreaPanel";
+            discountsAreaPanel.Location = new Point(0, 390);
+            discountsAreaPanel.Size = new Size(458, 155);
+            discountsAreaPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            discountsAreaPanel.ColumnCount = 2;
+            discountsAreaPanel.RowCount = 1;
+            discountsAreaPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 69F));
+            discountsAreaPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 31F));
+            discountsAreaPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            discountsAreaPanel.Controls.Add(discountsGroupBox, 0, 0);
+            discountsAreaPanel.Controls.Add(discountSummaryPanel, 1, 0);
+
+            discountsGroupBox.Name = "discountsGroupBox";
+            discountsGroupBox.Text = "Discounts";
+            discountsGroupBox.Dock = DockStyle.Fill;
+            discountsGroupBox.Margin = new Padding(0, 0, 8, 0);
+            discountsGroupBox.Padding = new Padding(7, 18, 7, 7);
+            discountsGroupBox.Controls.Add(discountsCheckedListBox);
+            discountsGroupBox.Controls.Add(discountsHeaderLabel);
+            discountsHeaderLabel.Name = "discountsHeaderLabel";
+            discountsHeaderLabel.Text = "Discounts";
+            discountsHeaderLabel.AutoSize = true;
+            discountsHeaderLabel.Location = new Point(7, 0);
+
+            discountsCheckedListBox.Name = "discountsCheckedListBox";
+            discountsCheckedListBox.Dock = DockStyle.Fill;
+            discountsCheckedListBox.BorderStyle = BorderStyle.FixedSingle;
+            discountsCheckedListBox.CheckOnClick = true;
+            discountsCheckedListBox.IntegralHeight = false;
+            discountsCheckedListBox.DisplayMember = "Info";
+
+            discountSummaryPanel.Name = "discountSummaryPanel";
+            discountSummaryPanel.Dock = DockStyle.Fill;
+            discountSummaryPanel.Margin = new Padding(0, 22, 0, 0);
+            discountSummaryPanel.ColumnCount = 1;
+            discountSummaryPanel.RowCount = 2;
+            discountSummaryPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            discountSummaryPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            discountSummaryPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 35F));
+            discountSummaryPanel.Controls.Add(discountTitleLabel, 0, 0);
+            discountSummaryPanel.Controls.Add(discountAmountValueLabel, 0, 1);
+
+            discountTitleLabel.Name = "discountTitleLabel";
+            discountTitleLabel.Text = "Discount Amount:";
+            discountTitleLabel.Dock = DockStyle.Fill;
+            discountTitleLabel.TextAlign = ContentAlignment.MiddleRight;
+            discountTitleLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+
+            discountAmountValueLabel.Name = "discountAmountValueLabel";
+            discountAmountValueLabel.Text = "0,00";
+            discountAmountValueLabel.Dock = DockStyle.Fill;
+            discountAmountValueLabel.TextAlign = ContentAlignment.MiddleRight;
+            discountAmountValueLabel.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+
+            totalSummaryPanel.Name = "totalSummaryPanel";
+            totalSummaryPanel.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            totalSummaryPanel.Size = new Size(185, 66);
+            totalSummaryPanel.Location = new Point(273, 552);
+            totalSummaryPanel.ColumnCount = 1;
+            totalSummaryPanel.RowCount = 2;
+            totalSummaryPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            totalSummaryPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 25F));
+            totalSummaryPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            totalSummaryPanel.Controls.Add(totalTitleLabel, 0, 0);
+            totalSummaryPanel.Controls.Add(totalValueLabel, 0, 1);
+
+            totalTitleLabel.Name = "totalTitleLabel";
+            totalTitleLabel.Text = "TOTAL:";
+            totalTitleLabel.Dock = DockStyle.Fill;
+            totalTitleLabel.TextAlign = ContentAlignment.MiddleRight;
+            totalTitleLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+
+            totalValueLabel.Name = "totalValueLabel";
+            totalValueLabel.Text = "0,00";
+            totalValueLabel.Dock = DockStyle.Fill;
+            totalValueLabel.TextAlign = ContentAlignment.MiddleRight;
+            totalValueLabel.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             Controls.Add(TabTableLayout);
             Name = "CartsTab";
             Size = new Size(842, 636);
             Load += CartsTab_Load;
+            discountsAreaPanel.ResumeLayout(false);
+            discountsGroupBox.ResumeLayout(false);
+            discountSummaryPanel.ResumeLayout(false);
+            totalSummaryPanel.ResumeLayout(false);
             buttonsLayoutPanel.ResumeLayout(false);
             amountLayoutPanel.ResumeLayout(false);
             cartContentPanel.ResumeLayout(false);
@@ -330,5 +359,15 @@
         private Button createOrderButton;
         private Button removeItemButton;
         private Button clearCartButton;
+        private TableLayoutPanel discountsAreaPanel;
+        private Panel discountsGroupBox;
+        private Label discountsHeaderLabel;
+        private CheckedListBox discountsCheckedListBox;
+        private TableLayoutPanel discountSummaryPanel;
+        private Label discountTitleLabel;
+        private Label discountAmountValueLabel;
+        private TableLayoutPanel totalSummaryPanel;
+        private Label totalTitleLabel;
+        private Label totalValueLabel;
     }
 }

@@ -1,6 +1,7 @@
 ﻿using ObjectOrientedPractics.Services;
 using Newtonsoft.Json;
 using System.Collections.Generic;
+using ObjectOrientedPractics.Model.Orders;
 namespace ObjectOrientedPractics.Model;
 
 /// <summary>
@@ -44,6 +45,14 @@ public class Customer
     /// </summary>
     public int Id { get { return _id; } }
 
+    /// <summary>
+    /// Возвращает и задаёт список скидок покупателя.
+    /// </summary>
+    public List<IDiscount> Discounts { get; set; }
+        = new List<IDiscount>
+        {
+        new PointsDiscount()
+        };
     /// <summary>
     /// Изменяет идентификатор покупателя
     /// при перенумерации списка.
@@ -143,6 +152,7 @@ public class Customer
         _address = new Address();
         _cart = new Cart();
         _orders = new List<Order>();
+        
     }
 
     /// <summary>
@@ -183,5 +193,26 @@ public class Customer
     public override string ToString()
     {
         return Fullname;
+    }
+    /// <summary>
+    /// Обеспечивает наличие обязательной накопительной
+    /// скидки у покупателя.
+    /// </summary>
+    public void EnsurePointsDiscount()
+    {
+        Discounts ??= new List<IDiscount>();
+
+        PointsDiscount? pointsDiscount =
+            Discounts.OfType<PointsDiscount>().FirstOrDefault();
+
+        if (pointsDiscount == null)
+        {
+            pointsDiscount = new PointsDiscount();
+        }
+
+        Discounts.RemoveAll(
+            discount => discount is PointsDiscount);
+
+        Discounts.Insert(0, pointsDiscount);
     }
 }

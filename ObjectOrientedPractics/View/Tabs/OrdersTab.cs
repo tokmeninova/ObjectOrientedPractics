@@ -1,4 +1,5 @@
 ﻿using ObjectOrientedPractics.Model;
+using ObjectOrientedPractics.Model.Orders;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -62,8 +63,9 @@ namespace ObjectOrientedPractics.View.Tabs
         public OrdersTab()
         {
             InitializeComponent();
-
+            InitializeTotalColumn();
             // Подключаем обработчики.
+
             ordersDataGridView.ColumnHeaderMouseClick +=
                 OrdersDataGridView_ColumnHeaderMouseClick;
             ordersDataGridView.SelectionChanged +=
@@ -139,6 +141,7 @@ namespace ObjectOrientedPractics.View.Tabs
 
                         // Связываем строку с заказом.
                         ordersDataGridView.Rows[index].Tag = order;
+                        SetOrderRowTotal(index, order);
                     }
                 }
 

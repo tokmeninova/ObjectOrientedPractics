@@ -1,6 +1,9 @@
 ﻿
 using ObjectOrientedPractics.Model;
+using ObjectOrientedPractics.Model.Enums;
+using ObjectOrientedPractics.Model.Orders;
 using ObjectOrientedPractics.Services;
+using ObjectOrientedPractics.View.Controls;
 using System;
 using System.ComponentModel;
 using System.Windows.Forms;
@@ -22,7 +25,6 @@ namespace ObjectOrientedPractics.View.Tabs
         /// Флаг обновления интерфейса.
         /// </summary>
         private bool _isUpdating;
-
         /// <summary>
         /// Создаёт вкладку приоритетного заказа.
         /// </summary>
@@ -108,10 +110,6 @@ namespace ObjectOrientedPractics.View.Tabs
             orderItemsListBox.SelectedIndexChanged +=
                 OrderItemsListBox_SelectedIndexChanged;
         }
-
-        /// <summary>
-        /// Обновляет данные заказа.
-        /// </summary>
         private void UpdateOrder()
         {
             // Блокируем обработчики.
@@ -140,7 +138,6 @@ namespace ObjectOrientedPractics.View.Tabs
                 // Передаём адрес доставки.
                 deliveryAddressControl.Address =
                     _order.DeliveryAddress;
-
                 // Обновляем товары.
                 UpdateItemsList();
             }

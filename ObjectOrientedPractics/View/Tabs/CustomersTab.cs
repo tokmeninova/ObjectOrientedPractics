@@ -1,5 +1,6 @@
 ﻿
 using ObjectOrientedPractics.Model;
+using ObjectOrientedPractics.Model.Orders;
 using ObjectOrientedPractics.Services; 
 using ObjectOrientedPractics.View.Controls; 
 
@@ -109,7 +110,7 @@ namespace ObjectOrientedPractics.View.Tabs
         {
             // Создаём элементы интерфейса.
             InitializeComponent();
-
+            InitializeDiscountActions();
             // Подключаем изменение приоритета.
             isPriorityCheckBox.CheckedChanged +=
                 IsPriorityCheckBox_CheckedChanged;
@@ -140,6 +141,43 @@ namespace ObjectOrientedPractics.View.Tabs
             СustomersListBox.KeyDown +=
                 CustomersListBox_KeyDown;
         }
+
+        /// <summary>
+        /// Обновляет список скидок выбранного покупателя.
+        /// </summary>
+        private void UpdateDiscountsList()
+        {
+            // Очищаем отображаемые скидки.
+            DiscountsListBox.Items.Clear();
+
+            // Получаем индекс выбранного покупателя.
+            int index = СustomersListBox.SelectedIndex;
+
+            // Проверяем, выбран ли покупатель.
+            if (index < 0 || index >= _customers.Count)
+            {
+                AddDiscountButton.Enabled = false;
+                RemoveDiscountButton.Enabled = false;
+                return;
+            }
+
+            // Получаем выбранного покупателя.
+            Customer customer = _customers[index];
+
+            // Перебираем все скидки покупателя.
+            foreach (IDiscount discount in customer.Discounts)
+            {
+                // Отображаем информацию о скидке.
+                DiscountsListBox.Items.Add(discount.Info);
+            }
+
+            // Разрешаем добавлять скидки.
+            AddDiscountButton.Enabled = true;
+
+            // Удаление пока недоступно.
+            RemoveDiscountButton.Enabled = false;
+        }
+
         /// <summary>
         /// Изменяет приоритет покупателя.
         /// </summary>
@@ -543,8 +581,11 @@ namespace ObjectOrientedPractics.View.Tabs
             }
             finally
             {
-                // Возобновляем обработку событий.
+                // Разрешаем обработку изменений покупателя.
                 _isUpdatingCustomer = false;
+
+                // Обновляем список доступных скидок.
+                UpdateDiscountsList();
             }
         }
         /// <summary>
